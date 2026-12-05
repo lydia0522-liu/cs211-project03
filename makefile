@@ -1,13 +1,13 @@
 build:
 	rm -f ./a.out
-	gcc -std=c11 -g -Wall -pedantic -Werror main.c execute.c ram.o nupython.o -lm -Wno-psabi -Wno-unused-variable -Wno-unused-function 
+	gcc -std=c11 -g -Wall -pedantic -Werror main.c execute*.c ram.o nupython.o -lm -Wno-psabi -Wno-unused-variable -Wno-unused-function 
 
 run:
 	./a.out
 
 valgrind:
 	rm -f ./a.out
-	gcc -std=c11 -g -Wall -pedantic -Werror main.c execute.c ram.o nupython.o -lm -Wno-psabi -Wno-unused-variable -Wno-unused-function
+	gcc -std=c11 -g -Wall -pedantic -Werror main.c execute*.c ram.o nupython.o -lm -Wno-psabi -Wno-unused-variable -Wno-unused-function
 	valgrind --tool=memcheck --leak-check=full --track-origins=yes ./a.out "$(file)"
 
 submit:
