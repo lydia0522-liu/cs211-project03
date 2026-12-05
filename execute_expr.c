@@ -39,6 +39,7 @@ static struct RAM_VALUE* new_value(int type)
     return v;
 }
 
+// Creates an integer RAM_VALUE with the given value.
 static struct RAM_VALUE* make_int(int x)
 {
     struct RAM_VALUE* v = new_value(RAM_TYPE_INT);
@@ -46,6 +47,7 @@ static struct RAM_VALUE* make_int(int x)
     return v;
 }
 
+// Creates a real RAM_VALUE with the given value.
 static struct RAM_VALUE* make_real(double x)
 {
     struct RAM_VALUE* v = new_value(RAM_TYPE_REAL);
@@ -53,6 +55,7 @@ static struct RAM_VALUE* make_real(double x)
     return v;
 }
 
+// Creates a boolean RAM_VALUE, storing true as 1 and false as 0.
 static struct RAM_VALUE* make_bool(bool x)
 {
     struct RAM_VALUE* v = new_value(RAM_TYPE_BOOLEAN);
@@ -60,6 +63,7 @@ static struct RAM_VALUE* make_bool(bool x)
     return v;
 }
 
+// Creates a pointer RAM_VALUE storing a memory address.
 static struct RAM_VALUE* make_ptr(int addr)
 {
     struct RAM_VALUE* v = new_value(RAM_TYPE_PTR);
@@ -67,6 +71,7 @@ static struct RAM_VALUE* make_ptr(int addr)
     return v;
 }
 
+// Creates a RAM_VALUE representing None.
 static struct RAM_VALUE* make_none(void)
 {
     return new_value(RAM_TYPE_NONE);
@@ -259,11 +264,13 @@ static struct RAM_VALUE* eval_real(double a, double b, int op, int line)
     return invalid_op_types(line);
 }
 
+// Returns true if the type is integer or real.
 static bool is_number(int t)
 {
     return t == RAM_TYPE_INT || t == RAM_TYPE_REAL;
 }
 
+// Converts an integer or real RAM_VALUE to a double.
 static double as_double(struct RAM_VALUE* v)
 {
     return (v->value_type == RAM_TYPE_INT) ? (double)v->types.i : v->types.d;
