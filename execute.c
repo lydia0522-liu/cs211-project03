@@ -22,6 +22,53 @@
 #include "ram.h"
 #include "execute.h"
 #include "execute_stmt.h"
+#include "execute_expr.h"
+
+
+static bool evaluate_condition(
+    struct EXPR* condition,
+    struct RAM* memory,
+    int line,
+    bool* result
+);
+
+
+//
+// Evaluates a condition for an if statement or while loop.
+// Returns false if a semantic error occurs.
+//
+static bool evaluate_condition(
+    struct EXPR* condition,
+    struct RAM* memory,
+    int line,
+    bool* result)
+{
+    struct RAM_VALUE* value = execute_expr(condition, memory, line);
+
+    // Check whether expression evaluation failed:
+    if (value == NULL)
+    {
+        return false;
+    }
+
+    // Only integer and boolean conditions are supported:
+    if (value->value_type != RAM_TYPE_INT &&
+        value->value_type != RAM_TYPE_BOOLEAN)
+    {
+        printf("**SEMANTIC ERROR: invalid condition type (line %d)\n", line);
+
+        ram_free_value(value);
+        return false;
+    }
+
+    // A non-zero value represents true:
+    *result = (value->types.i != 0);
+
+    ram_free_value(value);
+
+    return true;
+}
+
 
 //
 // Public functions:
@@ -74,6 +121,50 @@ void execute(struct STMT* program, struct RAM* memory)
       }
 
       cur = cur->types.function_call->next_stmt;
+    }
+    else if (cur->stmt_type == STMT_IF_THEN_ELSE)
+    {
+        struct STMT_IF_THEN_ELSE* stmt = cur->types.if_then_else;
+
+        bool result;
+
+        // Evaluate the condition:
+        if (!evaluate_condition(stmt->condition, memory, cur->line, &result))
+        {
+            return;
+        }
+
+        // Follow the appropriate path:
+        if (result)
+        {
+            cur = stmt->true_path;
+        }
+        else
+        {
+            cur = stmt->false_path;
+        }
+    }
+    else if (cur->stmt_type == STMT_WHILE_LOOP)
+    {
+        struct STMT_WHILE_LOOP* stmt = cur->types.while_loop;
+
+        bool result;
+
+        // Evaluate the loop condition:
+        if (!evaluate_condition(stmt->condition, memory, cur->line, &result))
+        {
+            return;
+        }
+
+        // Enter the loop body or exit the loop:
+        if (result)
+        {
+            cur = stmt->loop_body;
+        }
+        else
+        {
+            cur = stmt->next_stmt;
+        }
     }
     else
     {
